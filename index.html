@@ -1306,7 +1306,7 @@
   <script>
     const SUPABASE_URL = "https://jkmittksluoqhytyabuv.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_diYL-M4etBqFoevXGWxa5A_hAetbbkb";
-    const STORAGE_KEY = "cutline_client_reviews_v1";
+    
 
     const DEFAULT_REVIEWS = [
       {
@@ -1362,25 +1362,53 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_diYL-M4etBqFoevXGWxa5A_hAetbbkb
       reviews: loadReviews()
     };
 
-    function loadReviews() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_REVIEWS));
-          return [...DEFAULT_REVIEWS];
-        }
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed : [...DEFAULT_REVIEWS];
-      } catch (err) {
-        return [...DEFAULT_REVIEWS];
+    async function loadReviewsFromSupabase() {
+  try {
+    const url = `${SUPABASE_URL}/rest/v1/reviews?select=*&approved=eq.true&order=created_at.desc`;
+    const res = await fetch(url, {
+      headers: {
+        "apikey": SUPABASE_PUBLISHABLE_KEY,
+        "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
       }
-    }
+    });
+    if (!res.ok) throw new Error(await res.text());
+    const rows = await res.json();
+    const dbReviews = rows.map((row, i) => ({
+      id: row.id || `sb-${i}`,
+      rating: row.rating ?? 5,
+      name: row.reviewer_name || "Client",
+      lane: row.lane || "Editing",
+      text: row.review_text || "",
+      date: row.date_label || "",
+      approved: Boolean(row.approved)
+    }));
+    return [...dbReviews, ...DEFAULT_REVIEWS];
+  } catch (err) {
+    return [...DEFAULT_REVIEWS];
+  }
+}
 
-    function saveReviews() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.reviews));
-      } catch (err) {}
-    }
+    async function postReviewToSupabase(review) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/reviews`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": SUPABASE_PUBLISHABLE_KEY,
+      "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+      "Prefer": "return=representation"
+    },
+    body: JSON.stringify({
+      rating: Number(review.rating) || 5,
+      reviewer_name: review.name,
+      lane: review.lane,
+      review_text: review.text,
+      date_label: review.date,
+      approved: false
+    })
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return await res.json();
+}
 
     function navigateTo(pageName) {
       const validPages = ["home", "leave-review", "reviews", "inquire"];
@@ -1471,7 +1499,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_diYL-M4etBqFoevXGWxa5A_hAetbbkb
       el.textContent = "";
     }
 
-    function handleReviewSubmit(event) {
+    async function handleReviewSubmit(event) {
       event.preventDefault();
       clearAlert("reviewAlert");
 
@@ -1514,11 +1542,15 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_diYL-M4etBqFoevXGWxa5A_hAetbbkb
         lane: state.selectedLane,
         text: text,
         date: dateLabel,
-        approved: true
+        approved: false
       };
 
-      state.reviews.unshift(newReview);
-      saveReviews();
+      try {
+  await postReviewToSupabase(newReview);
+} catch (err) {
+  showAlert("reviewAlert", "error", "Could not submit review right now. Please try again.");
+  return;
+}
 
       nameInput.value = "";
       textInput.value = "";
@@ -1557,19 +1589,19 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_diYL-M4etBqFoevXGWxa5A_hAetbbkb
       state.reviews = state.reviews.map((item) =>
         item.id === id ? { ...item, approved: !item.approved } : item
       );
-      saveReviews();
+      
       renderReviewsPage();
     }
 
     function deleteReview(id) {
       state.reviews = state.reviews.filter((item) => item.id !== id);
-      saveReviews();
+      
       renderReviewsPage();
     }
 
     function resetDemoReviews() {
       state.reviews = [...DEFAULT_REVIEWS];
-      saveReviews();
+      
       document.getElementById("adminNotice").textContent = "Restored default sample reviews.";
       renderReviewsPage();
     }
@@ -1700,6 +1732,10 @@ ${brief}`
     }
 
     renderClapperSelector();
+    loadReviewsFromSupabase().then((reviews) => {
+  state.reviews = reviews;
+  renderReviewsPage();
+});
     renderReviewsPage();
   </script>
 </body>
