@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CUTLINE — Short-Form Video Editing Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0a0b;
+      --surface: #121215;
+      --surface-2: #18181d;
+      --border: #232329;
+      --border-strong: #35353f;
+      --text: #f5f5f7;
+      --text-muted: #9f9fa9;
+      --text-dim: #6e6e79;
+      --accent-gray: #8f929b;
+      --white: #ffffff;
+      --success-bg: #12241a;
+      --success-border: #235337;
+      --success-text: #8ce0ad;
+      --danger-bg: #261316;
+      --danger-border: #5e242c;
+      --danger-text: #ff9aa6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: 'Space Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .app-shell {
+      max-width: 540px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 0 20px 64px;
+      border-left: 1px solid rgba(255, 255, 255, 0.03);
+      border-right: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(10, 10, 11, 0.92);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand-link {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--white);
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .header-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--white);
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .header-btn:hover {
+      background: var(--white);
+      color: var(--bg);
+      border-color: var(--white);
+    }
+
+    .page-view {
+      display: none;
+    }
+
+    .page-view.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero {
+      padding: 44px 0 36px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    .eyebrow-line {
+      width: 28px;
+      height: 1px;
+      background: var(--text-muted);
+    }
+
+    .hero-title {
+      font-size: clamp(42px, 11.5vw, 60px);
+      font-weight: 900;
+      line-height: 0.96;
+      letter-spacing: -0.035em;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+    }
+
+    .hero-title .muted-word {
+      color: var(--accent-gray);
+      display: block;
+    }
+
+    .hero-sub {
+      color: var(--text-muted);
+      font-size: 16px;
+      line-height: 1.55;
+      margin-bottom: 28px;
+      max-width: 96%;
+    }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 34px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      width: 100%;
+      padding: 16px 18px;
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-primary {
+      background: var(--white);
+      color: var(--bg);
+      border: 1px solid var(--white);
+    }
+
+    .btn-primary:hover {
+      background: #e5e5ea;
+      border-color: #e5e5ea;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--white);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--white);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .hero-meta {
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 10px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .section {
+      padding: 44px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-tag {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      display: block;
+    }
+
+    .section-heading {
+      font-size: clamp(32px, 8.8vw, 44px);
+      font-weight: 800;
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+      margin-bottom: 14px;
+    }
+
+    .section-lead {
+      color: var(--text-muted);
+      font-size: 15px;
+      line-height: 1.55;
+      margin-bottom: 24px;
+    }
+
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .lane-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #151519 0%, #101013 100%);
+      border: 1px solid var(--border);
+      padding: 22px;
+    }
+
+    .lane-card::after {
+      content: "";
+      position: absolute;
+      right: -54px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      box-shadow: inset 0 0 0 22px rgba(255, 255, 255, 0.015);
+      pointer-events: none;
+    }
+
+    .lane-num {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+      display: block;
+    }
+
+    .lane-title {
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .lane-desc {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 18px;
+      max-width: 85%;
+    }
+
+    .lane-pill {
+      display: inline-block;
+      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 22px;
+    }
+
+    .info-card-tag {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .info-card-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin-bottom: 6px;
+    }
+
+    .info-card-desc {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .rate-price {
+      margin-top: 16px;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--white);
+      letter-spacing: -0.02em;
+    }
+
+    .rate-note {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .process-step {
+      padding: 22px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .process-step:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .step-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .step-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .step-desc {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .subnote {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .light-card {
+      margin-top: 24px;
+      background: #e6e7eb;
+      color: #0d0d10;
+      padding: 26px 22px;
+    }
+
+    .light-card h3 {
+      font-size: 26px;
+      font-weight: 900;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+    }
+
+    .light-card p {
+      font-size: 15px;
+      line-height: 1.5;
+      color: #2b2c33;
+    }
+
+    .center-block {
+      text-align: center;
+    }
+
+    .display-xl {
+      font-size: clamp(38px, 10.5vw, 52px);
+      font-weight: 900;
+      line-height: 0.98;
+      letter-spacing: -0.035em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .display-xl .muted-word {
+      color: var(--accent-gray);
+      display: block;
+    }
+
+    .email-line {
+      margin-top: 14px;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .email-line a {
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+
+    .email-line a:hover {
+      color: var(--white);
+      text-decoration: underline;
+    }
+
+    .iphone-box {
+      margin-top: 28px;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 20px;
+    }
+
+    .iphone-box h4 {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      color: var(--white);
+    }
+
+    .iphone-box p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .iphone-box strong {
+      color: var(--white);
+      font-weight: 600;
+    }
+
+    .site-footer {
+      padding-top: 28px;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .footer-brand {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .footer-links {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .footer-links button {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 0;
+    }
+
+    .footer-links button:hover {
+      color: var(--white);
+    }
+
+    .form-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 22px;
+      margin-top: 20px;
+    }
+
+    .field-group {
+      margin-bottom: 22px;
+    }
+
+    .field-label {
+      display: block;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .clapper-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .clapper-btn {
+      background: #e6e7eb;
+      color: #0d0d10;
+      border: 2px solid transparent;
+      padding: 10px 4px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .clapper-btn svg {
+      width: 28px;
+      height: 20px;
+      fill: currentColor;
+    }
+
+    .clapper-btn span {
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .clapper-btn.inactive {
+      background: #24242b;
+      color: #8b8b96;
+    }
+
+    .clapper-btn.selected {
+      background: var(--white);
+      color: #0a0a0b;
+      border-color: var(--white);
+      transform: translateY(-2px);
+    }
+
+    .field-hint {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .text-input,
+    .textarea-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      color: var(--white);
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      padding: 14px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .text-input:focus,
+    .textarea-input:focus {
+      border-color: var(--white);
+    }
+
+    .textarea-input {
+      min-height: 124px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .lane-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .lane-tag-btn {
+      padding: 8px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .lane-tag-btn.active {
+      background: var(--white);
+      color: var(--bg);
+      border-color: var(--white);
+      font-weight: 700;
+    }
+
+    .permission-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 22px;
+      cursor: pointer;
+    }
+
+    .permission-box {
+      flex: 0 0 28px;
+      width: 28px;
+      height: 28px;
+      background: var(--white);
+      color: var(--bg);
+      border: 1px solid var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 15px;
+      margin-top: 2px;
+    }
+
+    .permission-box.unchecked {
+      background: var(--bg);
+      color: transparent;
+      border-color: var(--border-strong);
+    }
+
+    .permission-text {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      line-height: 1.5;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .form-disclaimer {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+
+    .alert-box {
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      line-height: 1.45;
+      border: 1px solid;
+      display: none;
+    }
+
+    .alert-box.show {
+      display: block;
+    }
+
+    .alert-error {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .alert-success {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 18px;
+    }
+
+    .stat-val {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      margin-top: 6px;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .filter-chip {
+      padding: 8px 12px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .filter-chip.active {
+      background: var(--white);
+      color: var(--bg);
+      border-color: var(--white);
+      font-weight: 700;
+    }
+
+    .review-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 20px;
+      margin-bottom: 14px;
+    }
+
+    .review-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .clapper-score {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      padding: 6px 10px;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--white);
+    }
+
+    .review-date {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+
+    .review-quote {
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+
+    .review-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .review-author {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--white);
+    }
+
+    .review-lane {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .admin-controls {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-strong);
+      display: none;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .admin-mode .admin-controls {
+      display: flex;
+    }
+
+    .mini-btn {
+      padding: 6px 10px;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: var(--bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border-strong);
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      color: var(--white);
+      border-color: var(--white);
+    }
+
+    .mini-btn.danger:hover {
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+    }
+
+    .badge-pending {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 2px 6px;
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      text-transform: uppercase;
+      background: #2b2312;
+      color: #f3c669;
+      border: 1px solid #695324;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <header class="topbar">
+      <button type="button" class="brand-link" onclick="navigateTo('home')">CUTLINE</button>
+      <button type="button" class="header-btn" id="headerActionBtn" onclick="navigateTo('inquire')">
+        LET'S TALK &#8599;
+      </button>
+    </header>
+
+    <main id="page-home" class="page-view active">
+      <section class="hero">
+        <div class="eyebrow-row">
+          <span class="eyebrow-line"></span>
+          <span class="mono">SHORT-FORM VIDEO EDITING STUDIO</span>
+        </div>
+
+        <h1 class="hero-title">
+          MAKE EVERY
+          <span class="muted-word">SECOND COUNT.</span>
+        </h1>
+
+        <p class="hero-sub">
+          We turn raw footage into sharp, scroll-stopping short-form videos — built for creators, brands, and the people with something worth watching.
+        </p>
+
+        <div class="btn-stack">
+          <button type="button" class="btn-primary" onclick="navigateTo('inquire')">
+            START A PROJECT &#8599;
+          </button>
+          <button type="button" class="btn-secondary" onclick="navigateTo('reviews')">
+            READ CLIENT REVIEWS
+          </button>
+        </div>
+
+        <div class="hero-meta mono">
+          <span>REELS &middot; TIKTOK &middot; SHORTS</span>
+          <span>/</span>
+          <span>EDITED WITH INTENTION</span>
+        </div>
+      </section>
+
+      <section class="section" id="the-work">
+        <span class="section-tag mono">01 / THE WORK</span>
+        <h2 class="section-heading">Different lanes.<br />One standard.</h2>
+        <p class="section-lead">
+          From fast-paced gaming moments to clean business promos, the edit should fit the story — not the other way around.
+        </p>
+
+        <div class="card-list">
+          <article class="lane-card">
+            <span class="lane-num mono">01 &mdash; GAMING &amp; ESPORTS</span>
+            <h3 class="lane-title">Built for the clutch.</h3>
+            <p class="lane-desc">Highlights, montages, reactions and creator clips.</p>
+            <span class="lane-pill">DEMO CATEGORY &middot; SAMPLE COMING SOON</span>
+          </article>
+
+          <article class="lane-card">
+            <span class="lane-num mono">02 &mdash; SPORTS &amp; CULTURE</span>
+            <h3 class="lane-title">Make the moment hit.</h3>
+            <p class="lane-desc">Hype edits, commentary clips and short-form storytelling.</p>
+            <span class="lane-pill">DEMO CATEGORY &middot; SAMPLE COMING SOON</span>
+          </article>
+
+          <article class="lane-card">
+            <span class="lane-num mono">03 &mdash; CREATORS &amp; BRANDS</span>
+            <h3 class="lane-title">Keep them watching.</h3>
+            <p class="lane-desc">Podcasts, talking-head videos, product and local-business content.</p>
+            <span class="lane-pill">DEMO CATEGORY &middot; SAMPLE COMING SOON</span>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="what-we-do">
+        <span class="section-tag mono">02 / WHAT WE DO</span>
+        <h2 class="section-heading">Made to move<br />at your pace.</h2>
+        <p class="section-lead">
+          Send the footage. We shape it into a finished vertical video ready for your platform.
+        </p>
+
+        <div class="card-list">
+          <div class="info-card">
+            <span class="info-card-tag mono">01 / EDITING</span>
+            <h3 class="info-card-title">Short-form video edits</h3>
+            <p class="info-card-desc">Vertical edits for TikTok, Instagram Reels and YouTube Shorts.</p>
+          </div>
+
+          <div class="info-card">
+            <span class="info-card-tag mono">02 / RETENTION</span>
+            <h3 class="info-card-title">Captions &amp; pacing</h3>
+            <p class="info-card-desc">Readable captions, tighter cuts, intentional timing and visual emphasis.</p>
+          </div>
+
+          <div class="info-card">
+            <span class="info-card-tag mono">03 / CREATIVE</span>
+            <h3 class="info-card-title">Highlights &amp; storytelling</h3>
+            <p class="info-card-desc">Turn longer footage into focused moments people want to finish.</p>
+          </div>
+
+          <div class="info-card">
+            <span class="info-card-tag mono">04 / DELIVERY</span>
+            <h3 class="info-card-title">Platform-ready exports</h3>
+            <p class="info-card-desc">Clean vertical files delivered ready for you to post.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="starting-rates">
+        <span class="section-tag mono">03 / STARTING RATES</span>
+        <h2 class="section-heading">Clear starting<br />points.</h2>
+        <p class="section-lead">
+          Every project is different. Final quotes depend on footage length, editing complexity, turnaround and agreed revisions.
+        </p>
+
+        <div class="card-list">
+          <div class="info-card">
+            <span class="info-card-tag mono">01 / SHORT-FORM</span>
+            <h3 class="info-card-title">TikTok &middot; Reels &middot; Shorts</h3>
+            <p class="info-card-desc">Polished vertical edits for creators and businesses.</p>
+            <div class="rate-price">$40&ndash;$75 / video</div>
+            <div class="rate-note">Introductory estimate</div>
+          </div>
+
+          <div class="info-card">
+            <span class="info-card-tag mono">02 / CREATOR CLIPS</span>
+            <h3 class="info-card-title">Podcast &amp; talking-head clips</h3>
+            <p class="info-card-desc">Focused clips with captions, pacing and clean cuts.</p>
+            <div class="rate-price">$45&ndash;$85 / clip</div>
+            <div class="rate-note">Introductory estimate</div>
+          </div>
+
+          <div class="info-card">
+            <span class="info-card-tag mono">03 / HIGHLIGHTS</span>
+            <h3 class="info-card-title">Gaming &amp; sports edits</h3>
+            <p class="info-card-desc">Highlights, montages and short-form storytelling.</p>
+            <div class="rate-price">$45&ndash;$100 / edit</div>
+            <div class="rate-note">Introductory estimate</div>
+          </div>
+
+          <div class="info-card">
+            <span class="info-card-tag mono">04 / PROMOTIONAL</span>
+            <h3 class="info-card-title">Business &amp; product promos</h3>
+            <p class="info-card-desc">Short promotional videos for products and local brands.</p>
+            <div class="rate-price">$75&ndash;$175 / video</div>
+            <div class="rate-note">Introductory estimate</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="the-process">
+        <span class="section-tag mono">03 / THE PROCESS</span>
+        <h2 class="section-heading">Simple from<br />start to post.</h2>
+        <p class="section-lead">
+          No complicated production setup. A clear brief and your footage are enough to get moving.
+        </p>
+
+        <div class="process-step">
+          <span class="step-label mono">STEP 01</span>
+          <h3 class="step-title">Send the footage</h3>
+          <p class="step-desc">Share your clips, the platform, and what you want the video to achieve.</p>
+        </div>
+
+        <div class="process-step">
+          <span class="step-label mono">STEP 02</span>
+          <h3 class="step-title">We shape the edit</h3>
+          <p class="step-desc">The footage is cut, captioned and paced to suit the content and audience.</p>
+        </div>
+
+        <div class="process-step">
+          <span class="step-label mono">STEP 03</span>
+          <h3 class="step-title">Review &amp; receive</h3>
+          <p class="step-desc">You review the draft, request agreed adjustments, and receive the final video.</p>
+        </div>
+      </section>
+
+      <section class="section" id="word-on-cutline">
+        <span class="section-tag mono">04 / THE WORD ON CUTLINE</span>
+        <h2 class="section-heading">Every project<br />has a story.</h2>
+        <p class="section-lead">
+          Had a project with us? Share your experience, or read what clients have to say.
+        </p>
+
+        <div class="btn-row">
+          <button type="button" class="btn-primary" onclick="navigateTo('leave-review')">
+            LEAVE A REVIEW &#8599;
+          </button>
+          <button type="button" class="btn-secondary" onclick="navigateTo('reviews')">
+            READ REVIEWS
+          </button>
+        </div>
+
+        <p class="subnote">
+          Reviews are checked before publication. Only genuine customer experiences will be displayed.
+        </p>
+
+        <div class="light-card">
+          <h3>Good footage deserves more than a quick trim.</h3>
+          <p>Thoughtful edits. Clear communication. Content made to earn the next second.</p>
+        </div>
+      </section>
+
+      <section class="section" id="start-conversation">
+        <div class="center-block">
+          <span class="section-tag mono">05 / START A CONVERSATION</span>
+          <h2 class="display-xl">
+            GOT FOOTAGE?
+            <span class="muted-word">LET'S CUT IT.</span>
+          </h2>
+          <p class="section-lead">
+            Tell us what you're making, where you plan to post, and what kind of edit you're looking for.
+          </p>
+
+          <button type="button" class="btn-primary" onclick="navigateTo('inquire')">
+            INQUIRE ABOUT A PROJECT &#8599;
+          </button>
+
+          <div class="email-line">
+            PROJECT INQUIRIES: <a href="mailto:cutlineprojects@gmail.com">CUTLINEPROJECTS@GMAIL.COM</a>
+          </div>
+
+          <div class="iphone-box">
+            <h4>MAKE CUTLINE AN APP ON YOUR IPHONE</h4>
+            <p>
+              Open this site in <strong>Safari</strong>, tap the <strong>Share</strong> icon, choose <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <section id="page-leave-review" class="page-view">
+      <div class="hero" style="padding-bottom: 28px;">
+        <div class="eyebrow-row">
+          <span class="eyebrow-line"></span>
+          <span class="mono">CUTLINE / CLIENT FEEDBACK</span>
+        </div>
+
+        <h1 class="hero-title" style="font-size: clamp(38px, 10.5vw, 54px);">
+          ROLL CAMERA.
+          <span class="muted-word">SHARE YOUR</span>
+          <span class="muted-word">EXPERIENCE.</span>
+        </h1>
+
+        <p class="hero-sub" style="margin-bottom: 18px;">
+          Your feedback helps us keep improving. Choose your clapper rating and tell us how your CUTLINE project went.
+        </p>
+
+        <button type="button" class="btn-secondary" onclick="navigateTo('reviews')">
+          READ CLIENT REVIEWS &#8594;
+        </button>
+      </div>
+
+      <form class="form-panel" id="reviewForm" onsubmit="handleReviewSubmit(event)" novalidate>
+        <div id="reviewAlert" class="alert-box" role="alert"></div>
+
+        <div class="field-group">
+          <label class="field-label">YOUR CLAPPER RATING</label>
+          <div class="clapper-grid" id="clapperSelector" role="group" aria-label="Select 1 to 5 clappers"></div>
+          <p class="field-hint" id="clapperHint">Select 1&ndash;5 clappers.</p>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="reviewerName">YOUR NAME</label>
+          <input
+            type="text"
+            id="reviewerName"
+            class="text-input"
+            placeholder="Name or business name"
+            maxlength="80"
+          />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">PROJECT LANE (OPTIONAL)</label>
+          <div class="lane-tags" id="laneTagGroup">
+            <button type="button" class="lane-tag-btn active" data-lane="Short-Form Reels / TikTok" onclick="selectLaneTag(this)">Short-Form Reels / TikTok</button>
+            <button type="button" class="lane-tag-btn" data-lane="Podcast & Clips" onclick="selectLaneTag(this)">Podcast &amp; Clips</button>
+            <button type="button" class="lane-tag-btn" data-lane="Gaming & Sports" onclick="selectLaneTag(this)">Gaming &amp; Sports</button>
+            <button type="button" class="lane-tag-btn" data-lane="Business Promo" onclick="selectLaneTag(this)">Business Promo</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="reviewerText">YOUR REVIEW</label>
+          <textarea
+            id="reviewerText"
+            class="textarea-input"
+            placeholder="Tell us about your experience with CUTLINE..."
+            maxlength="1200"
+          ></textarea>
+        </div>
+
+        <div class="permission-row" onclick="togglePermission()">
+          <div class="permission-box" id="permissionBox">&#10003;</div>
+          <div class="permission-text">
+            I GIVE CUTLINE PERMISSION TO PUBLISH MY REVIEW AND NAME. I UNDERSTAND MY REVIEW MAY BE DISPLAYED PUBLICLY AFTER APPROVAL.
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary">
+          SUBMIT YOUR REVIEW &#8599;
+        </button>
+
+        <p class="form-disclaimer">
+          Reviews are sent to CUTLINE for review and approval. Submitting a review does not guarantee publication. Please don't include private or sensitive information.
+        </p>
+      </form>
+    </section>
+
+    <section id="page-reviews" class="page-view">
+      <div class="hero" style="padding-bottom: 28px;">
+        <div class="eyebrow-row">
+          <span class="eyebrow-line"></span>
+          <span class="mono">04 / CLIENT REVIEWS</span>
+        </div>
+
+        <h1 class="hero-title" style="font-size: clamp(38px, 10.5vw, 54px);">
+          WHAT CLIENTS
+          <span class="muted-word">SAY ABOUT US.</span>
+        </h1>
+
+        <p class="hero-sub" style="margin-bottom: 20px;">
+          Real notes from creators, brands, and teams who sent raw footage and let us shape the cut.
+        </p>
+
+        <div class="btn-row">
+          <button type="button" class="btn-primary" onclick="navigateTo('leave-review')">
+            LEAVE A REVIEW &#8599;
+          </button>
+          <button type="button" class="btn-secondary" onclick="toggleAdminMode()" id="adminToggleBtn">
+            MANAGE REVIEWS
+          </button>
+        </div>
+      </div>
+
+      <div class="section" style="border-bottom: none; padding-top: 24px;">
+        <div class="summary-strip">
+          <div class="stat-box">
+            <span class="mono" style="font-size: 10px; color: var(--text-muted);">AVG CLAPPER SCORE</span>
+            <div class="stat-val" id="avgScoreVal">5.0 / 5</div>
+          </div>
+          <div class="stat-box">
+            <span class="mono" style="font-size: 10px; color: var(--text-muted);">PUBLISHED REVIEWS</span>
+            <div class="stat-val" id="totalReviewsVal">0</div>
+          </div>
+        </div>
+
+        <div class="filter-bar" id="ratingFilterBar">
+          <button type="button" class="filter-chip active" data-filter="all" onclick="setRatingFilter('all')">ALL</button>
+          <button type="button" class="filter-chip" data-filter="5" onclick="setRatingFilter('5')">5 CLAPPERS</button>
+          <button type="button" class="filter-chip" data-filter="4" onclick="setRatingFilter('4')">4 CLAPPERS</button>
+          <button type="button" class="filter-chip" data-filter="3" onclick="setRatingFilter('3')">3 CLAPPERS</button>
+        </div>
+
+        <div id="adminToolbar" style="display: none; margin-bottom: 18px; padding: 14px; background: var(--surface); border: 1px solid var(--border-strong);">
+          <div class="mono" style="font-size: 10px; color: var(--white); margin-bottom: 10px;">
+            STUDIO MODERATION MODE (SAVED IN THIS BROWSER)
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <button type="button" class="mini-btn" onclick="exportReviewsJson()">COPY JSON BACKUP</button>
+            <button type="button" class="mini-btn danger" onclick="resetDemoReviews()">RESTORE SAMPLE REVIEWS</button>
+          </div>
+          <div id="adminNotice" style="margin-top: 8px; font-size: 12px; color: var(--success-text);"></div>
+        </div>
+
+        <div id="reviewsListContainer"></div>
+      </div>
+    </section>
+
+    <section id="page-inquire" class="page-view">
+      <div class="hero" style="padding-bottom: 28px;">
+        <div class="eyebrow-row">
+          <span class="eyebrow-line"></span>
+          <span class="mono">05 / START A PROJECT</span>
+        </div>
+
+        <h1 class="hero-title" style="font-size: clamp(38px, 10.5vw, 54px);">
+          GOT FOOTAGE?
+          <span class="muted-word">LET'S CUT IT.</span>
+        </h1>
+
+        <p class="hero-sub" style="margin-bottom: 0;">
+          Send your project brief below or email <strong style="color: var(--white);">CUTLINEPROJECTS@GMAIL.COM</strong> directly.
+        </p>
+      </div>
+
+      <form class="form-panel" id="inquiryForm" onsubmit="handleInquirySubmit(event)" novalidate>
+        <div id="inquiryAlert" class="alert-box" role="alert"></div>
+
+        <div class="field-group">
+          <label class="field-label" for="inqName">YOUR NAME OR BRAND</label>
+          <input type="text" id="inqName" class="text-input" placeholder="Your name or channel / brand" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="inqContact">YOUR EMAIL OR HANDLE</label>
+          <input type="text" id="inqContact" class="text-input" placeholder="you@example.com or @yourhandle" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="inqLane">WHAT KIND OF EDIT?</label>
+          <select id="inqLane" class="text-input">
+            <option value="TikTok · Reels · Shorts ($40–$75 / video)">TikTok &middot; Reels &middot; Shorts ($40&ndash;$75 / video)</option>
+            <option value="Podcast & talking-head clips ($45–$85 / clip)">Podcast &amp; talking-head clips ($45&ndash;$85 / clip)</option>
+            <option value="Gaming & sports edits ($45–$100 / edit)">Gaming &amp; sports edits ($45&ndash;$100 / edit)</option>
+            <option value="Business & product promos ($75–$175 / video)">Business &amp; product promos ($75&ndash;$175 / video)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="inqBrief">PROJECT BRIEF</label>
+          <textarea
+            id="inqBrief"
+            class="textarea-input"
+            placeholder="Where will you post, how much raw footage do you have, and what vibe or pacing are you looking for?"
+          ></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary">
+          SEND PROJECT BRIEF &#8599;
+        </button>
+      </form>
+    </section>
+
+    <footer class="site-footer">
+      <div class="footer-brand">CUTLINE CREATIVE STUDIO</div>
+      <div>Independent short-form editing &middot; &copy; 2026</div>
+      <div style="margin-top: 4px;">Leave a review &middot; Make every second count.</div>
+
+      <div class="footer-links">
+        <button type="button" onclick="navigateTo('home')">Home</button>
+        <span>&middot;</span>
+        <button type="button" onclick="navigateTo('leave-review')">Leave a Review</button>
+        <span>&middot;</span>
+        <button type="button" onclick="navigateTo('reviews')">Client Reviews</button>
+        <span>&middot;</span>
+        <button type="button" onclick="navigateTo('inquire')">Start a Project</button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "cutline_client_reviews_v1";
+
+    const DEFAULT_REVIEWS = [
+      {
+        id: "rev-1",
+        rating: 5,
+        name: "Devon Brooks",
+        lane: "Short-Form Reels / TikTok",
+        text: "Sent over messy raw clips from a weekend shoot and got back punchy vertical edits with clean pacing and zero fluff. Retention jumped right away.",
+        date: "OCT 2026",
+        approved: true
+      },
+      {
+        id: "rev-2",
+        rating: 5,
+        name: "Talia Mendez",
+        lane: "Podcast & Clips",
+        text: "Turned a 45-minute episode into tight clips that actually hold attention past the first three seconds. Clear communication from start to finish.",
+        date: "SEP 2026",
+        approved: true
+      },
+      {
+        id: "rev-3",
+        rating: 4,
+        name: "Kobe Alvarez",
+        lane: "Gaming & Sports",
+        text: "Really solid timing on the highlights and clean captions without overdoing effects. Fast turnaround and easy revisions.",
+        date: "AUG 2026",
+        approved: true
+      }
+    ];
+
+    const CLAPPER_LABELS = {
+      1: "1 / 5 — Needs major work",
+      2: "2 / 5 — Below expectations",
+      3: "3 / 5 — Solid edit",
+      4: "4 / 5 — Sharp & reliable",
+      5: "5 / 5 — Every second hit"
+    };
+
+    const CLAPPER_SVG = `
+      <svg viewBox="0 0 36 24" aria-hidden="true">
+        <path d="M2 8h32v14H2V8zm1-6h28l2 5H3L1 2h2zm5.5 0l2.2 5h-3.4L4.2 2h4.3zm7.5 0l2.2 5h-3.4L11.7 2H16zm7.5 0l2.2 5h-3.4L19.2 2h4.3z"/>
+      </svg>
+    `;
+
+    let state = {
+      page: "home",
+      selectedRating: 5,
+      selectedLane: "Short-Form Reels / TikTok",
+      permissionGranted: true,
+      ratingFilter: "all",
+      adminMode: false,
+      reviews: loadReviews()
+    };
+
+    function loadReviews() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_REVIEWS));
+          return [...DEFAULT_REVIEWS];
+        }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [...DEFAULT_REVIEWS];
+      } catch (err) {
+        return [...DEFAULT_REVIEWS];
+      }
+    }
+
+    function saveReviews() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.reviews));
+      } catch (err) {}
+    }
+
+    function navigateTo(pageName) {
+      const validPages = ["home", "leave-review", "reviews", "inquire"];
+      const target = validPages.includes(pageName) ? pageName : "home";
+      state.page = target;
+
+      document.querySelectorAll(".page-view").forEach((el) => {
+        el.classList.remove("active");
+      });
+
+      const activePageEl = document.getElementById("page-" + target);
+      if (activePageEl) {
+        activePageEl.classList.add("active");
+      }
+
+      const headerBtn = document.getElementById("headerActionBtn");
+      if (target === "home") {
+        headerBtn.textContent = "LET'S TALK ↗";
+        headerBtn.onclick = () => navigateTo("inquire");
+      } else {
+        headerBtn.textContent = "← BACK TO HOME";
+        headerBtn.onclick = () => navigateTo("home");
+      }
+
+      if (target === "reviews") {
+        renderReviewsPage();
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderClapperSelector() {
+      const container = document.getElementById("clapperSelector");
+      container.innerHTML = "";
+
+      for (let i = 1; i <= 5; i++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "clapper-btn";
+
+        if (state.selectedRating === i) {
+          btn.classList.add("selected");
+        } else if (i > state.selectedRating) {
+          btn.classList.add("inactive");
+        }
+
+        btn.setAttribute("aria-label", i + " out of 5 clappers");
+        btn.innerHTML = `${CLAPPER_SVG}<span>${i}</span>`;
+        btn.onclick = () => {
+          state.selectedRating = i;
+          renderClapperSelector();
+          document.getElementById("clapperHint").textContent = CLAPPER_LABELS[i];
+        };
+
+        container.appendChild(btn);
+      }
+
+      document.getElementById("clapperHint").textContent = CLAPPER_LABELS[state.selectedRating];
+    }
+
+    function selectLaneTag(btn) {
+      document.querySelectorAll(".lane-tag-btn").forEach((el) => el.classList.remove("active"));
+      btn.classList.add("active");
+      state.selectedLane = btn.getAttribute("data-lane") || "Short-Form Reels / TikTok";
+    }
+
+    function togglePermission() {
+      state.permissionGranted = !state.permissionGranted;
+      const box = document.getElementById("permissionBox");
+      if (state.permissionGranted) {
+        box.classList.remove("unchecked");
+        box.innerHTML = "&#10003;";
+      } else {
+        box.classList.add("unchecked");
+        box.innerHTML = "";
+      }
+    }
+
+    function showAlert(elementId, type, message) {
+      const el = document.getElementById(elementId);
+      el.className = "alert-box show " + (type === "error" ? "alert-error" : "alert-success");
+      el.textContent = message;
+    }
+
+    function clearAlert(elementId) {
+      const el = document.getElementById(elementId);
+      el.className = "alert-box";
+      el.textContent = "";
+    }
+
+    function handleReviewSubmit(event) {
+      event.preventDefault();
+      clearAlert("reviewAlert");
+
+      const nameInput = document.getElementById("reviewerName");
+      const textInput = document.getElementById("reviewerText");
+
+      const name = nameInput.value.trim();
+      const text = textInput.value.trim();
+
+      if (!state.selectedRating || state.selectedRating < 1 || state.selectedRating > 5) {
+        showAlert("reviewAlert", "error", "Please select a clapper rating from 1 to 5.");
+        return;
+      }
+
+      if (!name) {
+        showAlert("reviewAlert", "error", "Please enter your name or business name.");
+        nameInput.focus();
+        return;
+      }
+
+      if (text.length < 10) {
+        showAlert("reviewAlert", "error", "Please write at least 10 characters about your experience with CUTLINE.");
+        textInput.focus();
+        return;
+      }
+
+      if (!state.permissionGranted) {
+        showAlert("reviewAlert", "error", "Please check the permission box so we know whether we can publish your review.");
+        return;
+      }
+
+      const now = new Date();
+      const monthNames = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+      const dateLabel = `${monthNames[now.getMonth()]} ${now.getFullYear()}`;
+
+      const newReview = {
+        id: "rev-" + Date.now(),
+        rating: state.selectedRating,
+        name: name,
+        lane: state.selectedLane,
+        text: text,
+        date: dateLabel,
+        approved: true
+      };
+
+      state.reviews.unshift(newReview);
+      saveReviews();
+
+      nameInput.value = "";
+      textInput.value = "";
+      state.selectedRating = 5;
+      renderClapperSelector();
+
+      showAlert(
+        "reviewAlert",
+        "success",
+        "Review submitted and saved. Opening Client Reviews..."
+      );
+
+      setTimeout(() => {
+        clearAlert("reviewAlert");
+        navigateTo("reviews");
+      }, 750);
+    }
+
+    function setRatingFilter(filterVal) {
+      state.ratingFilter = filterVal;
+      document.querySelectorAll("#ratingFilterBar .filter-chip").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-filter") === filterVal);
+      });
+      renderReviewsPage();
+    }
+
+    function toggleAdminMode() {
+      state.adminMode = !state.adminMode;
+      document.getElementById("appShell").classList.toggle("admin-mode", state.adminMode);
+      document.getElementById("adminToolbar").style.display = state.adminMode ? "block" : "none";
+      document.getElementById("adminToggleBtn").textContent = state.adminMode ? "DONE MANAGING" : "MANAGE REVIEWS";
+      renderReviewsPage();
+    }
+
+    function toggleReviewApproval(id) {
+      state.reviews = state.reviews.map((item) =>
+        item.id === id ? { ...item, approved: !item.approved } : item
+      );
+      saveReviews();
+      renderReviewsPage();
+    }
+
+    function deleteReview(id) {
+      state.reviews = state.reviews.filter((item) => item.id !== id);
+      saveReviews();
+      renderReviewsPage();
+    }
+
+    function resetDemoReviews() {
+      state.reviews = [...DEFAULT_REVIEWS];
+      saveReviews();
+      document.getElementById("adminNotice").textContent = "Restored default sample reviews.";
+      renderReviewsPage();
+    }
+
+    function exportReviewsJson() {
+      const jsonStr = JSON.stringify(state.reviews, null, 2);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(jsonStr).then(() => {
+          document.getElementById("adminNotice").textContent = "Copied reviews JSON to clipboard.";
+        }).catch(() => {
+          document.getElementById("adminNotice").textContent = "Clipboard blocked — see console for JSON.";
+          console.log(jsonStr);
+        });
+      } else {
+        console.log(jsonStr);
+        document.getElementById("adminNotice").textContent = "Logged reviews JSON to console.";
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderReviewsPage() {
+      const visibleReviews = state.adminMode
+        ? state.reviews
+        : state.reviews.filter((r) => r.approved !== false);
+
+      const publishedOnly = state.reviews.filter((r) => r.approved !== false);
+      const totalPublished = publishedOnly.length;
+      const avgScore = totalPublished
+        ? (publishedOnly.reduce((sum, r) => sum + Number(r.rating || 5), 0) / totalPublished).toFixed(1)
+        : "5.0";
+
+      document.getElementById("avgScoreVal").textContent = `${avgScore} / 5`;
+      document.getElementById("totalReviewsVal").textContent = String(totalPublished);
+
+      const filtered = visibleReviews.filter((r) => {
+        if (state.ratingFilter === "all") return true;
+        return Number(r.rating) === Number(state.ratingFilter);
+      });
+
+      const container = document.getElementById("reviewsListContainer");
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="info-card" style="text-align: center;">
+            <p class="info-card-desc" style="margin-bottom: 16px;">No client reviews match this filter yet.</p>
+            <button type="button" class="btn-primary" onclick="navigateTo('leave-review')">LEAVE A REVIEW &#8599;</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((rev) => {
+          const pendingBadge = rev.approved === false
+            ? `<span class="badge-pending">HIDDEN</span>`
+            : "";
+
+          return `
+            <article class="review-card">
+              <div class="review-top">
+                <div class="clapper-score">
+                  ${CLAPPER_SVG}
+                  <span>${escapeHtml(rev.rating)} / 5 CLAPPERS</span>
+                  ${pendingBadge}
+                </div>
+                <span class="review-date">${escapeHtml(rev.date || "2026")}</span>
+              </div>
+
+              <p class="review-quote">&ldquo;${escapeHtml(rev.text)}&rdquo;</p>
+
+              <div class="review-footer">
+                <span class="review-author">${escapeHtml(rev.name)}</span>
+                <span class="review-lane">${escapeHtml(rev.lane || "Short-Form Edit")}</span>
+              </div>
+
+              <div class="admin-controls">
+                <button type="button" class="mini-btn" onclick="toggleReviewApproval('${escapeHtml(rev.id)}')">
+                  ${rev.approved === false ? "PUBLISH REVIEW" : "HIDE REVIEW"}
+                </button>
+                <button type="button" class="mini-btn danger" onclick="deleteReview('${escapeHtml(rev.id)}')">
+                  DELETE
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function handleInquirySubmit(event) {
+      event.preventDefault();
+      clearAlert("inquiryAlert");
+
+      const name = document.getElementById("inqName").value.trim();
+      const contact = document.getElementById("inqContact").value.trim();
+      const lane = document.getElementById("inqLane").value;
+      const brief = document.getElementById("inqBrief").value.trim();
+
+      if (!name || !contact || !brief) {
+        showAlert("inquiryAlert", "error", "Please fill out your name, contact info, and project brief.");
+        return;
+      }
+
+      const subject = encodeURIComponent(`CUTLINE Project Inquiry — ${name}`);
+      const body = encodeURIComponent(
+        `Name / Brand: ${name}
+Contact: ${contact}
+Edit Lane: ${lane}
+
+Project Brief:
+${brief}`
+      );
+
+      showAlert(
+        "inquiryAlert",
+        "success",
+        "Opening your mail app with your brief pre-filled, or send directly to CUTLINEPROJECTS@GMAIL.COM."
+      );
+
+      window.location.href = `mailto:cutlineprojects@gmail.com?subject=${subject}&body=${body}`;
+    }
+
+    renderClapperSelector();
+    renderReviewsPage();
+  </script>
+</body>
+</html>
