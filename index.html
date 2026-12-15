@@ -1359,8 +1359,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_diYL-M4etBqFoevXGWxa5A_hAetbbkb
       permissionGranted: true,
       ratingFilter: "all",
       adminMode: false,
-      reviews: loadReviews()
-    };
+      reviews: [...DEFAULT_REVIEWS]
 
     async function loadReviewsFromSupabase() {
   try {
