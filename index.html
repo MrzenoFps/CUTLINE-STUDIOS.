@@ -1352,14 +1352,15 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_diYL-M4etBqFoevXGWxa5A_hAetbbkb
       </svg>
     `;
 
-    let state = {
-      page: "home",
-      selectedRating: 5,
-      selectedLane: "Short-Form Reels / TikTok",
-      permissionGranted: true,
-      ratingFilter: "all",
-      adminMode: false,
-      reviews: {...DEFAULT_REVIEWS}
+     let state = {
+   page: "home",
+   selectedRating: 5,
+   selectedLane: "Short-Form Reels / TikTok",
+   permissionGranted: true,
+   ratingFilter: "all",
+   adminMode: false,
+   reviews: [...DEFAULT_REVIEWS]
+ };
 
     async function loadReviewsFromSupabase() {
   try {
